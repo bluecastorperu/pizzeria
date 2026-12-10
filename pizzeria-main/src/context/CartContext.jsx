@@ -1,49 +1,106 @@
+
 import { createContext, useState, useEffect } from "react";
+
 
 const CartContext = createContext();
 
+// Clave para almacenar el carrito en localStorage
+const STORAGE_KEY = "pizzeria_carrito";
+
+const recuperarCarrito = () => {
+    try {
+        const guardado = localStorage.getItem(STORAGE_KEY);
+        const productos = guardado ? JSON.parse(guardado) : [];
+
+        return Array.isArray(productos) ? productos : [];
+    } catch {
+        return [];
+    }
+};
 
 const CartProvider = ({ children }) => {
-    const [cart, setCart] = useState([]);
-    const [sumaTotalcarrito, setSumaTotalcarrito] = useState(0);
+ // Recuperar el carrito al iniciar la aplicación
+    const [cart, setCart] = useState(recuperarCarrito);
 
-    const agregarAlCarrito = (pizza) => {
-        if (cart.find(item => item.id === pizza.id)) {
-            const nuevoCart = cart.map(item => {
-                if (item.id === pizza.id) {
-                    return { ...item, count: item.count + 1 };
-                }
-                return item;
-            });
-            setCart(nuevoCart);
-        } else {
-            setCart([...cart, { ...pizza, count: 1 }]);
-        }
-
-    }
-
-    const restarDelCarrito = (pizzaId) => {
-        const nuevoCart = cart.map(item => {
-            if (item.id === pizzaId) {
-                return { ...item, count: item.count - 1 };
-            }
-            return item;
-        }).filter(item => item.count > 0);
-        setCart(nuevoCart);
-    }
-
+// Guardar el carrito cada vez que cambia
     useEffect(() => {
-        const total = cart.reduce((sumatoria, item) => sumatoria + item.precio * item.count, 0);
-        setSumaTotalcarrito(total);
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+        } catch (error) {
+            console.error("No se pudo guardar el carrito", error);
+        }
     }, [cart]);
 
-    
+// Agregar una pizza
+    const agregarAlCarrito = (pizza) => {
+        setCart(anterior => {
+            const existe = anterior.some(
+                item => item.id === pizza.id
+            );
 
-    return(
-        <CartContext.Provider value={{cart, agregarAlCarrito, restarDelCarrito, sumaTotalcarrito}}>
+            if (existe) {
+                return anterior.map(item =>
+                    item.id === pizza.id
+                        ? { ...item, count: item.count + 1 }
+                        : item
+                );
+            }
+
+            return [...anterior, { ...pizza, count: 1 }];
+        });
+    };
+
+    // Disminuir la cantidad de una pizza
+    const restarDelCarrito = (pizzaId) => {
+        setCart(anterior =>
+            anterior
+                .map(item =>
+                    item.id === pizzaId
+                        ? { ...item, count: item.count - 1 }
+                        : item
+                )
+                .filter(item => item.count > 0)
+        );
+    };
+
+// Eliminar un producto completamente
+    const eliminarDelCarrito = (pizzaId) => {
+        setCart(anterior =>
+            anterior.filter(item => item.id !== pizzaId)
+        );
+    };
+
+ // Vaciar después de confirmar el pedido
+    const vaciarCarrito = () => {
+        setCart([]);
+    };
+
+ // Calcular el total
+    const sumaTotalcarrito = cart.reduce(
+        (total, item) => total + item.precio * item.count,
+        0
+    );
+
+    const cantidadProductos = cart.reduce(
+        (total, item) => total + item.count,
+        0
+    );
+
+    return (
+        <CartContext.Provider
+            value={{
+                cart,
+                agregarAlCarrito,
+                restarDelCarrito,
+                eliminarDelCarrito,
+                vaciarCarrito,
+                sumaTotalcarrito,
+                cantidadProductos
+            }}
+        >
             {children}
         </CartContext.Provider>
-    )
-}
+    );
+};
 
 export { CartContext, CartProvider };

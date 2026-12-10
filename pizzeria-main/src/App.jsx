@@ -7,13 +7,17 @@ import Pizza from './pages/Pizza'
 import Login from './pages/Login'
 import Profile from './pages/Profile'
 import '../node_modules/bootstrap-icons/font/bootstrap-icons.css'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import NotFound from './pages/NotFound'
 import { useContext } from 'react'
 import UserContext from './context/UserContext'
 
 function App() {
   const { token, setToken } = useContext(UserContext);
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const destino = params.get('desde')==="carrito" ? "/carrito" : "/";
+
 
   return (
     <>
@@ -21,8 +25,10 @@ function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/pizza/:id" element={<Pizza />} />
-      <Route path="/login" element={token ? <Navigate to="/" /> : <Login />} />
-      <Route path="/registro" element={token ? <Navigate to="/" /> : <Registro />} />
+
+      <Route path="/login" element={token ? <Navigate to={destino} replace /> : <Login />} />
+      <Route path="/registro" element={token ? <Navigate to={destino} replace /> : <Registro />} />
+      
       <Route path="/carrito" element={<Carrito />} />
       <Route path="/profile" element={token ? <Profile /> : <Navigate to="/login" />} />
       <Route path="*" element={<NotFound />} />
