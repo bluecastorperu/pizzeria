@@ -1,0 +1,152 @@
+
+
+.carrito_contenedor .pedido_exitoso.confirmacion_pedido {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 32px;
+    gap: 18px;
+}
+
+.confirmacion_pedido .confirmacion_progreso {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e2e2e2;
+    color: #146c43;
+    font-size: 14px;
+}
+.confirmacion_pedido .confirmacion_progreso strong { color: #202020; }
+.confirmacion_pedido .confirmacion_icono {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: #e6f4ea;
+    color: #198754;
+    font-size: 48px;
+}
+.carrito_contenedor .confirmacion_pedido h2 {
+    font-size: clamp(24px, 4vw, 30px);
+    line-height: 1.3;
+}
+.confirmacion_pedido h2:focus-visible {
+    outline: 3px solid #a36b15;
+    outline-offset: 4px;
+}
+.carrito_contenedor .confirmacion_pedido .confirmacion_cuenta {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+.confirmacion_pedido .confirmacion_resumen {
+    width: 100%;
+    padding: 22px;
+    text-align: left;
+    background: #fafafa;
+    border: 1px solid #e2e2e2;
+    border-radius: 12px;
+}
+.confirmacion_pedido .confirmacion_resumen h3 {
+    font-size: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e2e2e2;
+}
+.confirmacion_pedido .confirmacion_lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.confirmacion_pedido .confirmacion_producto {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e2e2e2;
+}
+.confirmacion_pedido .confirmacion_producto img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 9px;
+}
+.confirmacion_pedido .confirmacion_detalle strong {
+    font-size: 18px;
+    text-transform: capitalize;
+    overflow-wrap: anywhere;
+}
+.carrito_contenedor .confirmacion_pedido .confirmacion_detalle p {
+    font-size: 15px;
+    margin: 3px 0;
+}
+.confirmacion_pedido .confirmacion_detalle small {
+    font-size: 14px;
+    color: #555;
+}
+.confirmacion_pedido .confirmacion_subtotal {
+    font-size: 17px;
+    white-space: nowrap;
+}
+.confirmacion_pedido .confirmacion_cantidad,
+.confirmacion_pedido .confirmacion_total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px 0;
+}
+.confirmacion_pedido .confirmacion_cantidad { color: #555; }
+.confirmacion_pedido .confirmacion_total {
+    border-top: 2px solid #e9a33c;
+    padding-bottom: 0;
+    font-size: 19px;
+    font-weight: 600;
+}
+.confirmacion_pedido .confirmacion_total strong {
+    font-size: 28px;
+    font-weight: 800;
+}
+.carrito_contenedor .confirmacion_pedido .confirmacion_demo {
+    font-size: 14px;
+    color: #594a34;
+    background: #fff7e9;
+    border: 1px solid #f0d6a8;
+    border-radius: 8px;
+    padding: 12px;
+    width: 100%;
+}
+.confirmacion_pedido .confirmacion_despedida {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+}
+.confirmacion_pedido .confirmacion_despedida i {
+    font-size: 30px;
+    color: #a36b15;
+}
+.confirmacion_pedido .confirmacion_despedida h3 { font-size: 21px; }
+.carrito_contenedor .confirmacion_pedido .confirmacion_volver {
+    max-width: 340px;
+    text-decoration: none;
+}
+@media (max-width: 540px) {
+    .carrito_contenedor .pedido_exitoso.confirmacion_pedido { padding: 20px 14px; }
+    .confirmacion_pedido .confirmacion_resumen { padding: 15px; }
+    .confirmacion_pedido .confirmacion_producto {
+        grid-template-columns: 58px minmax(0, 1fr);
+        gap: 10px;
+    }
+    .confirmacion_pedido .confirmacion_producto img { width: 58px; height: 58px; }
+    .confirmacion_pedido .confirmacion_subtotal { grid-column: 2; justify-self: end; }
+    .confirmacion_pedido .confirmacion_total strong { font-size: 25px; }
+    .confirmacion_pedido .confirmacion_progreso { font-size: 13px; }
+}
+

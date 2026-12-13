@@ -1,12 +1,14 @@
-
-import { useState, useContext } from 'react';
+import { useState, useContext, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import UserContext from '../context/UserContext';
+import '../assets/css/ConfirmacionPedido.css';
+import { guardarPedidoLocal } from '../utilidades/pedidosLocales.jsx';
+
 
 export default function Carrito() {
 
-const {
+    const {
         cart,
         agregarAlCarrito,
         restarDelCarrito,
@@ -15,13 +17,24 @@ const {
         sumaTotalcarrito
     } = useContext(CartContext);
 
-    const { token } = useContext(UserContext);
+    const { token, email, logout } = useContext(UserContext);
 
     const navigate = useNavigate();
 
-    const [compraExitosa, setCompraExitosa] = useState(false);
+
+// El resumen carrito guardado en el estado
+
+    const [pedidoConfirmado, setPedidoConfirmado] = useState(null);
+    const enviando = useRef(false);
+    const tituloConfirmacion = useRef(null);
+
+    useEffect(() => {
+        if (pedidoConfirmado) tituloConfirmacion.current?.focus();
+    }, [pedidoConfirmado]);
     const [procesando, setProcesando] = useState(false);
     const [error, setError] = useState("");
+
+
 
 // Cambio del formato a precios en pesos chilenos
 
@@ -32,59 +45,75 @@ const {
         });
     };
 
-// Procesar el pedido
+
+// Procesar el pedido sin perder sus datos 
+
     const handlePagar = async () => {
-
-        if (cart.length === 0 || procesando) return;
-
+        if (cart.length === 0 || enviando.current) return;
         setError("");
 
-// Si no existe sesión, enviar al login
-
-     if (!token) {navigate("/login?desde=carrito");
-         return;
+        if (!token) {
+            navigate("/login?desde=carrito");
+            return;
         }
 
+
+// Capturar los productos que se enviarán.
+
+        const productos = cart.map(pizza => ({ ...pizza }));
+        const resumen = {
+            productos,
+            cantidad: productos.reduce((total, pizza) => total + pizza.count, 0),
+            total: productos.reduce((total, pizza) => total + pizza.precio * pizza.count, 0),
+            email
+        };
+
+        enviando.current = true;
         setProcesando(true);
 
-        try {const response = await fetch(
-                "http://localhost:5001/api/checkouts",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                    },
-                    body: JSON.stringify({ cart }),
-                }
-            );
+        try {
+            const response = await fetch("http://localhost:5001/api/checkouts", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ cart: productos }),
+            });
 
-         const data = await response.json();
+            if (response.status === 401) {
 
-            if (response.ok) {
+// Una sesión vencida no debe borrar los productos.
 
-                vaciarCarrito();
-                setCompraExitosa(true);
-
-            } else {
-
-                setError(
-                    data.message ||
-                    "No pudimos confirmar tu pedido. Inténtalo nuevamente."
-                );
-
+                logout();
+                navigate("/login?desde=carrito", { replace: true });
+                return;
             }
 
+            if (!response.ok) {
+                setError("No pudimos confirmar tu pedido. Tu carrito sigue guardado. Inténtalo nuevamente.");
+                return;
+            }
+
+            
+            await response.json();
+
+    // Guardar el historial es una operación local
+            
+
+            let historialGuardado = false;
+            try {
+                historialGuardado = guardarPedidoLocal(email, resumen);
+            } catch {
+                historialGuardado = false;
+            }
+            setPedidoConfirmado({ ...resumen, historialGuardado });
+            vaciarCarrito();
         } catch {
-
-            setError(
-                "No pudimos conectarnos con el servidor. Tu carrito sigue guardado."
-            );
-
+            setError("No pudimos comprobar la confirmación del pedido. Tu carrito sigue guardado. Inténtalo nuevamente.");
         } finally {
-
+            enviando.current = false;
             setProcesando(false);
-
         }
     };
 
@@ -93,35 +122,99 @@ const {
         <section className="carrito_contenedor">
 
             <h1 className="titulo_carrito">
-                Mi pedido
+                {pedidoConfirmado ? "Pedido confirmado" : "Mi pedido"}
             </h1>
 
-            {/* Confirmación exitosa */}
+    
 
-            {compraExitosa ? (
+            {pedidoConfirmado ? (
 
-                <div className="pedido_exitoso">
+                <div className="pedido_exitoso confirmacion_pedido">
+                    <nav className="confirmacion_progreso" aria-label="Etapas de compra">
+                        <span>✓ Mi pedido</span>
+                        <span aria-hidden="true">›</span>
+                        <span>✓ Identificación</span>
+                        <span aria-hidden="true">›</span>
+                        <strong aria-current="step">Confirmación</strong>
+                    </nav>
 
-                    <i
-                        className="bi bi-check-circle-fill"
-                        aria-hidden="true"
-                    ></i>
+                    <div className="confirmacion_icono" aria-hidden="true">
+                        <i className="bi bi-check-circle-fill"></i>
+                    </div>
 
-                    <h2>¡Pedido confirmado!</h2>
+                    <h2 ref={tituloConfirmacion} tabIndex={-1}>
+                        ¡Gracias por tu pedido!
+                    </h2>
+                    <p role="status">Tu pedido ha sido confirmado correctamente.</p>
+                    <p>Nos alegra que hayas elegido Mamma Mia!</p>
 
-                    <p role="status">
-                        Tu pedido se ha recibido correctamente.
+                    {pedidoConfirmado.email && (
+                        <p className="confirmacion_cuenta">
+                            Cuenta: <strong>{pedidoConfirmado.email}</strong>
+                        </p>
+                    )}
+
+                    <section className="confirmacion_resumen" aria-labelledby="titulo_resumen_confirmado">
+                        <h3 id="titulo_resumen_confirmado">Resumen de tu pedido</h3>
+                        <ul className="confirmacion_lista">
+                            {pedidoConfirmado.productos.map(pizza => (
+                                <li className="confirmacion_producto" key={pizza.id}>
+                                    <img src={pizza.img} alt="" />
+                                    <div className="confirmacion_detalle">
+                                        <strong>{pizza.nombre}</strong>
+                                        <p>{pizza.count} {pizza.count === 1 ? "unidad" : "unidades"}</p>
+                                        <small>{formatoPrecio(pizza.precio)} por unidad</small>
+                                    </div>
+                                    <strong className="confirmacion_subtotal">
+                                        {formatoPrecio(pizza.precio * pizza.count)}
+                                    </strong>
+                                </li>
+                            ))}
+                        </ul>
+                        <div className="confirmacion_cantidad">
+                            <span>Cantidad de pizzas</span>
+                            <strong>{pedidoConfirmado.cantidad}</strong>
+                        </div>
+                        <div className="confirmacion_total">
+                            <span>Total del pedido</span>
+                            <strong>{formatoPrecio(pedidoConfirmado.total)}</strong>
+                        </div>
+                    </section>
+
+                    <p className="confirmacion_demo">
+                        Este es un pedido de demostración. No se ha realizado ningún cobro.
                     </p>
 
-                    <Link to="/" className="btn_seguir_comprando">
-                        Volver al menú
-                    </Link>
+                    {!pedidoConfirmado.historialGuardado && (
+                        <p role="status" className="confirmacion_demo">
+                            Tu pedido está confirmado, pero no fue posible guardarlo en el historial de este navegador.
+                        </p>
+                    )}
 
+                    <div className="confirmacion_despedida">
+                        <i className="bi bi-heart" aria-hidden="true"></i>
+                        <h3>¡Esperamos verte pronto!</h3>
+                        <p>Gracias por elegirnos para compartir un momento delicioso.</p>
+                    </div>
+
+                    {pedidoConfirmado.historialGuardado && token && (
+                        <Link to="/profile" className="btn_seguir_comprando confirmacion_volver">
+                            <i className="bi bi-receipt" aria-hidden="true"></i>
+                            Ver mis pedidos
+                        </Link>
+                    )}
+
+                    <Link to="/" className="btn_pagar confirmacion_volver">
+                        <i className="bi bi-house" aria-hidden="true"></i>
+                        Volver al inicio
+                    </Link>
                 </div>
 
             ) : cart.length === 0 ? (
 
-                /* Carrito vacío */
+
+
+    // Carrito vacío
 
                 <div className="carrito_vacio">
 
@@ -186,8 +279,7 @@ const {
                                             onClick={() =>
                                                 eliminarDelCarrito(pizza.id)
                                             }
-                                            aria-label={`Eliminar ${pizza.nombre}`}
-                                        >
+                                            aria-label={`Eliminar ${pizza.nombre}`}>
                                             <i
                                                 className="bi bi-trash"
                                                 aria-hidden="true"
@@ -210,8 +302,7 @@ const {
                                             aria-label={`Quitar una ${pizza.nombre}`}
                                             onClick={() =>
                                                 restarDelCarrito(pizza.id)
-                                            }
-                                        >
+                                            } >
                                             −
                                         </button>
 
@@ -226,8 +317,7 @@ const {
                                             aria-label={`Agregar una ${pizza.nombre}`}
                                             onClick={() =>
                                                 agregarAlCarrito(pizza)
-                                            }
-                                        >
+                                            }>
                                             +
                                         </button>
 
@@ -247,7 +337,8 @@ const {
 
                     </div>
 
-                    {/* Resumen del pedido */}
+    {/* Resumen del pedido */}
+
 
                     <div className="resumen_pedido">
 
@@ -271,7 +362,7 @@ const {
                                     ></i>
                                     {" Inicia sesión para continuar"}
                                 </strong>
-
+                                <p>Tus pizzas quedarán guardadas mientras ingresas a tu cuenta.</p>
                             </div>
 
                         )}
@@ -288,8 +379,7 @@ const {
                             type="button"
                             className="btn_pagar"
                             disabled={procesando}
-                            onClick={handlePagar}
-                        >
+                            onClick={handlePagar}>
 
                             {procesando
                                 ? "Confirmando pedido..."

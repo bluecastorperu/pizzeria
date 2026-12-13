@@ -3,6 +3,7 @@
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
 }
+
 /*ESTILOS GENERALES*/
 .navbar_home{
     display: flex;
@@ -1620,5 +1621,316 @@
     .imagen_card_pizza img{
         width: 230px;
     }
+}
+
+
+
+/* ESTILOS PARA EL CONTENEDOR DE PRODUCTOS */
+
+
+:root {
+    --mm-fondo: #f0f0ee;
+    --mm-superficie: #ffffff;
+    --mm-negro: #202020;
+    --mm-dorado: #e9a33c;
+    --mm-dorado-texto: #8a5910;
+    --mm-texto-secundario: #555555;
+    --mm-borde: #ddddda;
+    --mm-radio: 16px;
+    --mm-sombra: 0 4px 18px rgba(0, 0, 0, .07);
+}
+
+body {
+    margin: 0;
+    background-color: var(--mm-fondo);
+    color: var(--mm-negro);
+}
+
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navbar y footer */
+
+.navbar_home {
+    box-sizing: border-box;
+    background-color: var(--mm-negro);
+    padding: 14px clamp(16px, 5vw, 100px);
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+.navbar_column_1, .menu_principal {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+.navbar_home .titulo_navbar { font-weight: 600; }
+.navbar_home .item_menu_principal,
+.navbar_home .carrito_navbar { align-items: center; }
+.navbar_home .text_item_menu_principal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #fff;
+}
+.navbar_home .text_item_menu_principal.active,
+.navbar_home .text_item_menu_principal:hover,
+.navbar_home .ico_menu_principal i { color: var(--mm-dorado); }
+.navbar_home .carrito_navbar {
+    border: 1px solid #666;
+    border-radius: 9px;
+    padding-inline: 12px;
+    margin-left: auto;
+}
+.pie_de_pagina {
+    box-sizing: border-box;
+    margin-top: auto;
+    padding: 20px 16px;
+    background-color: var(--mm-negro);
+    color: #fff;
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* Contenedor Catálogo */
+
+.contenedor_productos {
+    box-sizing: border-box;
+    background-image: none;
+    background-color: var(--mm-fondo);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 24px;
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 36px clamp(16px, 4vw, 44px) 48px;
+}
+.contenedor_productos .contenedor_card_pizza {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 16px;
+    gap: 10px;
+    background-color: var(--mm-superficie);
+    color: var(--mm-negro);
+    border: 1px solid var(--mm-borde);
+    border-radius: var(--mm-radio);
+    box-shadow: var(--mm-sombra);
+}
+.contenedor_productos .imagen_card_pizza img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+}
+.contenedor_productos .titulo_card_pizza {
+    padding: 8px 0;
+    justify-content: flex-start;
+    font-size: 23px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+.contenedor_card_pizza .detalle {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 12px;
+}
+.contenedor_card_pizza .footer_card_pizza { margin-top: auto; }
+.contenedor_card_pizza .titulo_descripcion,
+.info_pizza .titulo_descripcion {
+    color: var(--mm-dorado-texto);
+    font-weight: 600;
+    padding-bottom: 10px;
+}
+.contenedor_card_pizza .ingredientes_pizza,
+.info_pizza .ingredientes_pizza {
+    color: var(--mm-texto-secundario);
+    line-height: 1.5;
+}
+.contenedor_card_pizza .ingrediente_pizza,
+.info_pizza .ingrediente_pizza { align-items: center; }
+.contenedor_card_pizza .ingrediente_pizza img,
+.info_pizza .ingrediente_pizza img { flex-shrink: 0; }
+.contenedor_card_pizza .separador_card {
+    background-color: var(--mm-borde);
+    margin-top: 4px;
+}
+.contenedor_card_pizza .precio_pizza,
+.info_pizza .precio_pizza {
+    justify-content: flex-start;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--mm-negro);
+}
+.contenedor_card_pizza .botones_card_pizza {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+
+/* Contenedor Pizzas */
+
+.contenedor_card_pizza .boton_ver_mas,
+.contenedor_card_pizza .boton_carrito,
+.info_pizza .boton_carrito,
+.mm_pagina_simple .mm_boton {
+    box-sizing: border-box;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 10px 12px;
+    font: 600 16px/1.35 Arial, Helvetica, sans-serif;
+    text-decoration: none;
+    text-align: center;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+.contenedor_card_pizza .boton_ver_mas {
+    color: var(--mm-negro);
+    background-color: #fff;
+    border: 1px solid #aaa;
+}
+.contenedor_card_pizza .boton_ver_mas:hover { background-color: #f4f4f2; }
+.contenedor_card_pizza .boton_carrito,
+.info_pizza .boton_carrito,
+.mm_pagina_simple .mm_boton {
+    color: #fff;
+    background-color: var(--mm-negro);
+    border: 2px solid var(--mm-negro);
+}
+.contenedor_card_pizza .boton_carrito i,
+.info_pizza .boton_carrito i { color: var(--mm-dorado); }
+.contenedor_card_pizza .boton_carrito:hover,
+.info_pizza .boton_carrito:hover,
+.mm_pagina_simple .mm_boton:hover {
+    background-color: var(--mm-dorado);
+    color: var(--mm-negro);
+    border-color: var(--mm-dorado);
+}
+.contenedor_card_pizza .boton_carrito:hover i,
+.info_pizza .boton_carrito:hover i { color: var(--mm-negro); }
+
+
+/* Pizzas */
+
+.pizza_individual {
+    box-sizing: border-box;
+    min-height: 0;
+    padding: 36px 16px 48px;
+    background: var(--mm-fondo);
+}
+.pizza_individual .contenedor_pizza {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    max-width: 1040px;
+    gap: 28px;
+    padding: 24px;
+    background: var(--mm-superficie);
+    border: 1px solid var(--mm-borde);
+    border-radius: var(--mm-radio);
+    box-shadow: var(--mm-sombra);
+}
+.pizza_individual .imagen_pizza img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+.pizza_individual .info_pizza { min-width: 0; }
+.pizza_individual .info_pizza h2 {
+    text-transform: capitalize;
+    font-size: clamp(24px, 3vw, 32px);
+    overflow-wrap: anywhere;
+}
+
+
+.auth_contenedor,
+.carrito_contenedor .item_carrito,
+.carrito_contenedor .resumen_pedido,
+.carrito_contenedor .carrito_vacio,
+.carrito_contenedor .pedido_exitoso {
+    background-color: var(--mm-superficie);
+    border-color: var(--mm-borde);
+    border-radius: var(--mm-radio);
+    box-shadow: var(--mm-sombra);
+}
+.carrito_contenedor { background-color: transparent; }
+
+/* Perfil y errores */
+
+.mm_pagina_simple {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: calc(100% - 32px);
+    max-width: 520px;
+    padding: 32px;
+    margin: 40px auto;
+    text-align: center;
+    background: var(--mm-superficie);
+    border: 1px solid var(--mm-borde);
+    border-radius: var(--mm-radio);
+    box-shadow: var(--mm-sombra);
+}
+.mm_pagina_simple img { width: 80px; height: auto; }
+.mm_pagina_simple h1 { font-size: clamp(24px, 4vw, 32px); }
+.mm_pagina_simple p { color: var(--mm-texto-secundario); line-height: 1.6; overflow-wrap: anywhere; max-width: 100%; }
+.mm_pagina_simple .mm_boton { width: 100%; max-width: 320px; }
+.mm_pagina_simple .mm_codigo_error { font-size: 56px; color: var(--mm-dorado-texto); }
+
+
+
+/* NAVBAR*/
+
+.navbar_home a:focus-visible { outline: 3px solid var(--mm-dorado); outline-offset: 3px; }
+.contenedor_card_pizza button:focus-visible,
+.info_pizza button:focus-visible,
+.mm_pagina_simple :is(a, button):focus-visible {
+    outline: 3px solid var(--mm-dorado-texto);
+    outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+    .contenedor_productos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+    .carrito_contenedor { grid-template-columns: minmax(0, 1fr); max-width: 750px; }
+}
+@media (max-width: 700px) {
+    .navbar_column_1 { width: 100%; }
+    .navbar_home .carrito_navbar { margin-left: 0; }
+    .pizza_individual .contenedor_pizza { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+}
+@media (max-width: 600px) {
+    .contenedor_productos { grid-template-columns: minmax(0, 1fr); max-width: 460px; gap: 18px; }
+    .mm_pagina_simple { padding: 22px; margin: 24px auto; }
+}
+@media (max-width: 340px) {
+    .contenedor_card_pizza .botones_card_pizza { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .contenedor_card_pizza button,
+    .info_pizza button,
+    .mm_pagina_simple .mm_boton { transition: none; }
 }
 

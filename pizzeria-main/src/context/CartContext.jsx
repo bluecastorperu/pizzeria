@@ -1,10 +1,12 @@
 
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useCallback } from "react";
 
 
 const CartContext = createContext();
 
+
 // Clave para almacenar el carrito en localStorage
+
 const STORAGE_KEY = "pizzeria_carrito";
 
 const recuperarCarrito = () => {
@@ -18,9 +20,15 @@ const recuperarCarrito = () => {
     }
 };
 
+
+
 const CartProvider = ({ children }) => {
  // Recuperar el carrito al iniciar la aplicación
     const [cart, setCart] = useState(recuperarCarrito);
+    const [avisoCarrito, setAvisoCarrito] = useState(null);
+    const cerrarAviso = useCallback(() => setAvisoCarrito(null), []);
+
+
 
 // Guardar el carrito cada vez que cambia
     useEffect(() => {
@@ -30,6 +38,8 @@ const CartProvider = ({ children }) => {
             console.error("No se pudo guardar el carrito", error);
         }
     }, [cart]);
+
+
 
 // Agregar una pizza
     const agregarAlCarrito = (pizza) => {
@@ -48,9 +58,12 @@ const CartProvider = ({ children }) => {
 
             return [...anterior, { ...pizza, count: 1 }];
         });
+
+        setAvisoCarrito({ nombre: pizza.nombre || pizza.name || "Pizza" });
     };
 
-    // Disminuir la cantidad de una pizza
+
+// Disminuir la cantidad de una pizza
     const restarDelCarrito = (pizzaId) => {
         setCart(anterior =>
             anterior
@@ -63,6 +76,7 @@ const CartProvider = ({ children }) => {
         );
     };
 
+
 // Eliminar un producto completamente
     const eliminarDelCarrito = (pizzaId) => {
         setCart(anterior =>
@@ -70,12 +84,14 @@ const CartProvider = ({ children }) => {
         );
     };
 
- // Vaciar después de confirmar el pedido
+
+// Vaciar después de confirmar el pedido
     const vaciarCarrito = () => {
         setCart([]);
+        cerrarAviso();
     };
 
- // Calcular el total
+// Calcular el total
     const sumaTotalcarrito = cart.reduce(
         (total, item) => total + item.precio * item.count,
         0
@@ -95,7 +111,9 @@ const CartProvider = ({ children }) => {
                 eliminarDelCarrito,
                 vaciarCarrito,
                 sumaTotalcarrito,
-                cantidadProductos
+                cantidadProductos,
+                avisoCarrito,
+                cerrarAviso
             }}
         >
             {children}

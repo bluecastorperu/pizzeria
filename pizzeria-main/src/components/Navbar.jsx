@@ -1,8 +1,9 @@
-import React, { useContext } from 'react';
+import { useContext } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import '../assets/css/Estilos.css';
 import { CartContext } from '../context/CartContext';
 import UserContext from '../context/UserContext';
+import NotificacionCarrito from './NotificacionCarrito';
 
 export default function Navbar() {
   const { sumaTotalcarrito } = useContext(CartContext);
@@ -40,7 +41,8 @@ export default function Navbar() {
     </div> 
     <div className='carrito_navbar'>
       <div className='ico_menu_principal'><i className="bi bi-cart-fill"></i></div>
-      <div><Link to="/carrito" className='text_item_menu_principal'>Total: $ {total.toLocaleString()}</Link></div>
+      <div><Link to="/carrito" className='text_item_menu_principal'>Total: $ {total.toLocaleString("es-CL")}</Link></div>
+      <NotificacionCarrito />
     </div>
   </div>
   )
