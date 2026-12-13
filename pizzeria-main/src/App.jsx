@@ -11,6 +11,8 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import NotFound from './pages/NotFound'
 import { useContext } from 'react'
 import UserContext from './context/UserContext'
+import Admin from './pages/Admin'
+
 
 function App() {
   const { token, setToken } = useContext(UserContext);
@@ -18,6 +20,7 @@ function App() {
   const params = new URLSearchParams(location.search);
   const destino = params.get('desde')==="carrito" ? "/carrito" : "/";
 
+  
 
   return (
     <>
@@ -28,9 +31,10 @@ function App() {
 
       <Route path="/login" element={token ? <Navigate to={destino} replace /> : <Login />} />
       <Route path="/registro" element={token ? <Navigate to={destino} replace /> : <Registro />} />
-      
+
       <Route path="/carrito" element={<Carrito />} />
       <Route path="/profile" element={token ? <Profile /> : <Navigate to="/login" />} />
+      <Route path="/admin" element={<Admin />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
     <Footer></Footer>
@@ -39,3 +43,4 @@ function App() {
 }
 
 export default App
+
