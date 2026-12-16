@@ -1,27 +1,35 @@
-import cors from "cors";
+
 import "dotenv/config";
-import express from "express";
-
-import authRoute from "./routes/auth.route.js";
-import checkoutRoute from "./routes/checkout.route.js";
-import pizzaRoute from "./routes/pizza.route.js";
-
-const app = express();
-
-// api-backend/index.js
-app.use("/img", express.static("src/img"));
-
-app.use(express.json());
-app.use(cors());
-
-app.use("/api/auth", authRoute);
-app.use("/api/pizzas", pizzaRoute);
-app.use("/api/checkouts", checkoutRoute);
-app.use((_, res) => {
-  res.status(404).json({ error: "Not Found" });
-});
+import app from "./app.js";
+import { pool, verificarConexion} from "./db/connection.js";
 
 const PORT = process.env.PORT || 5001;
-app.listen(PORT, () => {
-  console.log(`Server is running on port http://localhost:${PORT}`);
-});
+
+
+const iniciarServidor = async () => {
+
+    try {
+
+        await verificarConexion();
+
+      
+        app.listen(PORT, () => {
+            console.log(
+                `Servidor Mamma Mia disponible en http://localhost:${PORT}`
+            );
+        });
+
+    } catch (error) {
+
+        console.error(
+            "No fue posible iniciar el servidor:",
+            error.message
+        );
+
+        await pool.end();
+
+        process.exitCode = 1;
+    }
+};
+
+iniciarServidor();
