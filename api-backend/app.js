@@ -11,14 +11,14 @@ import { pool } from "./db/connection.js";
 
 const app = express();
 
-//middlewares
 
+//middlewares
 app.use("/img", express.static("src/img"));
 
 app.use(express.json());
 
-//CORS
 
+//CORS
 app.use(cors({
     origin: process.env.FRONTEND_URL || "http://localhost:5173",
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -30,7 +30,6 @@ app.use(cors({
 
 // Rutas
    
-
 app.get("/api/health", async (_req, res) => {
     try {
         await pool.query("SELECT 1");

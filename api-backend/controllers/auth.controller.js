@@ -1,95 +1,187 @@
-import "dotenv/config";
-import jwt from "jsonwebtoken";
-import { nanoid } from "nanoid";
+import bcrypt from "bcryptjs";
 import { authModel } from "../models/auth.model.js";
 import { isValidEmail } from "../utils/validators/email.validate.js";
+import { generarToken } from "../utils/jwt.js";
 
-const login = async (req, res) => {
-  try {
-    const { email = "", password = "" } = req.body;
+const SALT_ROUNDS = 12;
 
-    if (!email.trim() || !password.trim()) {
-      return res.status(400).json({ error: "Email and password are required" });
+const validarCredenciales = (body) => {
+
+    const { email, password } = body || {};
+
+    if (
+        typeof email !== "string" ||
+        typeof password !== "string"
+    ) {
+        return "El correo y la contraseña son obligatorios";
     }
 
-    if (!isValidEmail(email)) {
-      return res.status(400).json({ error: "Invalid email" });
+    const correo = email.trim().toLowerCase();
+
+    if (
+        correo.length > 255 ||
+        !isValidEmail(correo)
+    ) {
+        return "El correo electrónico no es válido";
     }
 
-    if (password.length < 6) {
-      return res
-        .status(400)
-        .json({ error: "Password must be at least 6 characters" });
+    if (
+        password.length < 8 ||
+        !password.trim()
+    ) {
+        return "La contraseña debe tener al menos 8 caracteres";
     }
 
-    const user = await authModel.getUserByEmail(email);
-
-    if (!user) {
-      return res.status(400).json({ error: "User not found" });
+    if (Buffer.byteLength(password, "utf8") > 72) {
+        return "La contraseña supera la longitud permitida";
     }
 
-    if (user.password !== password) {
-      return res.status(400).json({ error: "Invalid password" });
-    }
-
-    const payload = { email, id: user.id };
-    const token = jwt.sign(payload, process.env.JWT_SECRET);
-
-    return res.json({ email, token });
-  } catch (error) {
-    // console.log(error);
-    return res.status(500).json({ error: "Server error" });
-  }
+    return null;
 };
+
+// REGISTRO DE USUARIOS
 
 const register = async (req, res) => {
-  try {
-    const { email = "", password = "" } = req.body;
 
-    if (!email.trim() || !password.trim()) {
-      return res.status(400).json({ error: "Email and password are required" });
+    try {
+        const errorValidacion = validarCredenciales(req.body);
+
+        if (errorValidacion) {
+            return res.status(400).json({
+                error: errorValidacion
+            });
+        }
+
+        const email = req.body.email.trim().toLowerCase();
+        const password = req.body.password;
+
+        // Comprobar correo duplicado
+
+        const usuarioExistente =
+            await authModel.getUserByEmail(email);
+
+        if (usuarioExistente) {
+            return res.status(409).json({
+                error: "El correo electrónico ya está registrado"
+            });
+        }
+        const passwordHash = await bcrypt.hash(
+            password,
+            SALT_ROUNDS
+        ); 
+        const usuario = await authModel.addUser(
+            email,
+            passwordHash
+        );
+
+        const token = generarToken(usuario);
+
+        return res.status(201).json({
+            token,
+            email: usuario.email
+        });
+
+    } catch (error) {
+
+  // Restriccion UNIQUE 
+
+        if (error.code === "23505") {
+            return res.status(409).json({
+                error: "El correo electrónico ya está registrado"
+            });
+        }
+
+        console.error(
+            "Error en registro:",
+            error.code || error.name
+        );
+
+        return res.status(500).json({
+            error: "Error interno del servidor"
+        });
     }
+};
+// INICIO DE SESION
 
-    if (!isValidEmail(email)) {
-      return res.status(400).json({ error: "Invalid email" });
+const login = async (req, res) => {
+
+    try {
+        const errorValidacion = validarCredenciales(req.body);
+
+        if (errorValidacion) {
+            return res.status(400).json({
+                error: errorValidacion
+            });
+        }
+
+        const email = req.body.email.trim().toLowerCase();
+        const password = req.body.password;
+
+        const usuario =
+            await authModel.getUserByEmail(email);
+
+        if (!usuario) {
+            return res.status(401).json({
+                error: "Credenciales incorrectas"
+            });
+        }
+        // Verificar contraseña
+        const passwordValida = await bcrypt.compare(
+            password,
+            usuario.password_hash
+        );
+
+        if (!passwordValida) {
+            return res.status(401).json({
+                error: "Credenciales incorrectas"
+            });
+        }
+
+        // Verificar estado de la cuenta
+
+        if (!usuario.active) {
+            return res.status(403).json({
+                error: "La cuenta se encuentra desactivada"
+            });
+        }
+
+        const token = generarToken(usuario);
+
+        return res.status(200).json({
+            token,
+            email: usuario.email,
+            role: usuario.role
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Error en login:",
+            error.code || error.name
+        );
+
+        return res.status(500).json({
+            error: "Error interno del servidor"
+        });
     }
-
-    if (password.length < 6) {
-      return res
-        .status(400)
-        .json({ error: "Password must be at least 6 characters" });
-    }
-
-    const user = await authModel.getUserByEmail(email);
-    if (user) {
-      return res.status(400).json({ error: "User already exists" });
-    }
-    const newUser = { email, password, id: nanoid() };
-    await authModel.addUser(newUser);
-
-    const payload = { email, id: newUser.id };
-    const token = jwt.sign(payload, process.env.JWT_SECRET);
-
-    return res.json({ email, token });
-  } catch (error) {
-    // console.log(error);
-    return res.status(500).json({ error: "Server error" });
-  }
 };
 
-const me = async (req, res) => {
-  try {
-    const { email } = req.user;
-    const user = await authModel.getUserByEmail(email);
-    return res.json({ email, id: user.id });
-  } catch (error) {
-    // console.log(error);
-    return res.status(500).json({ error: "Server error" });
-  }
+// PERFIL DE USUARIO
+
+const me = (req, res) => {
+
+    return res.status(200).json({
+        id: req.user.id,
+        email: req.user.email,
+        role: req.user.role,
+        active: req.user.active,
+        created_at: req.user.created_at
+    });
 };
 
 export const authController = {
-  login,
-  register,
-  me,
+    register,
+    login,
+    me
 };
+
