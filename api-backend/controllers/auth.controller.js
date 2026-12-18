@@ -3,7 +3,6 @@ import { authModel } from "../models/auth.model.js";
 import { isValidEmail } from "../utils/validators/email.validate.js";
 import { generarToken } from "../utils/jwt.js";
 
-
 const SALT_ROUNDS = 12;
 
 const validarCredenciales = (body) => {
@@ -45,7 +44,6 @@ const validarCredenciales = (body) => {
 const register = async (req, res) => {
 
     try {
-
         const errorValidacion = validarCredenciales(req.body);
 
         if (errorValidacion) {
@@ -67,12 +65,10 @@ const register = async (req, res) => {
                 error: "El correo electrónico ya está registrado"
             });
         }
-
         const passwordHash = await bcrypt.hash(
             password,
             SALT_ROUNDS
-        );
-       
+        ); 
         const usuario = await authModel.addUser(
             email,
             passwordHash
@@ -87,7 +83,7 @@ const register = async (req, res) => {
 
     } catch (error) {
 
-  // Restriccion UNIQUE de PostgreSQL
+  // Restriccion UNIQUE 
 
         if (error.code === "23505") {
             return res.status(409).json({
@@ -105,13 +101,11 @@ const register = async (req, res) => {
         });
     }
 };
-
 // INICIO DE SESION
 
 const login = async (req, res) => {
 
     try {
-
         const errorValidacion = validarCredenciales(req.body);
 
         if (errorValidacion) {
@@ -131,9 +125,7 @@ const login = async (req, res) => {
                 error: "Credenciales incorrectas"
             });
         }
-
-        // Comparar contraseña con el hash
-
+        // Verificar contraseña
         const passwordValida = await bcrypt.compare(
             password,
             usuario.password_hash
@@ -186,7 +178,6 @@ const me = (req, res) => {
         created_at: req.user.created_at
     });
 };
-
 
 export const authController = {
     register,

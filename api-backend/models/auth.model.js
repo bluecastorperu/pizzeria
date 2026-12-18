@@ -49,16 +49,14 @@ const addUser = async (email, passwordHash) => {
     const query = `
         INSERT INTO users (
             email,
-            password_hash
-        )
+            password_hash  )
         VALUES ($1, $2)
         RETURNING
             id,
             email,
             role,
             active,
-            created_at
-    `;
+            created_at`;
 
     const { rows } = await pool.query(query, [
         email,
@@ -67,7 +65,6 @@ const addUser = async (email, passwordHash) => {
 
     return rows[0];
 };
-
 
 export const authModel = {
     getUserByEmail,

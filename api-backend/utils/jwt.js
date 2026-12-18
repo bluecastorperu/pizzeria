@@ -9,14 +9,12 @@ if (!JWT_SECRET || JWT_SECRET.length < 32) {
     );
 }
 
-
-//token autenticacion
+//token 
 
 export const generarToken = (usuario) => {
 
     return jwt.sign(
-        {
-            id: usuario.id,
+        {   id: usuario.id,
             email: usuario.email,
             role: usuario.role
         },

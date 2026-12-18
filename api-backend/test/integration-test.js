@@ -11,13 +11,11 @@ import { authMiddleware } from "../middlewares/auth.middleware.js";
 
 import { requireRole } from "../middlewares/role.middleware.js";
 
-// Aplicacion para pruebas
-
 const app = express();
 
 app.use(express.json());
 
-// Ruta administrativa exclusiva de testing
+// Ruta de testing
 
 app.get(
     "/admin",
@@ -45,11 +43,10 @@ before(async () => {
     const { rows } = await pool.query(`
         SELECT id, email, role, active
         FROM users
-        WHERE email IN ($1, $2)
-    `, [
+        WHERE email IN ($1, $2)`,
+         [
         "cliente.prueba@example.com",
-        "admin.prueba@example.com"
-    ]);
+        "admin.prueba@example.com"]);
 
     cliente = rows.find(
         usuario => usuario.role === "customer"
@@ -129,12 +126,10 @@ test("El rol de PostgreSQL prevalece sobre el token", async () => {
             "Authorization",
             `Bearer ${tokenConRolDistinto}`
         );
-
     assert.equal(response.status, 403);
 });
 
-
-// Cerrar conexiones al finalizar
+// Cerrar conexiones
 
 after(async () => {
     await pool.end();

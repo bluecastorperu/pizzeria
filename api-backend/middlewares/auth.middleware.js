@@ -12,12 +12,10 @@ export const authMiddleware = async (req, res, next) => {
             error: "Token de autenticación requerido"
         });
     }
-
     let payload;
 
 
     // Verificar token
-
     try {
 
         payload = verificarToken(match[1]);
@@ -30,15 +28,12 @@ export const authMiddleware = async (req, res, next) => {
                 error: "Token inválido"
             });
         }
-
     } catch {
 
         return res.status(401).json({
             error: "Token inválido o expirado"
         });
     }
-
-    // Verificar usuario en PostgreSQL
     try {
 
         const usuario =
