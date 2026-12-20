@@ -1723,6 +1723,23 @@ body {
     border-radius: var(--mm-radio);
     box-shadow: var(--mm-sombra);
 }
+/* Estilos al pasar el cursor */
+@media (prefers-reduced-motion: no-preference) {
+    .contenedor_productos .contenedor_card_pizza {
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .contenedor_productos .contenedor_card_pizza:focus-within {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, .16);
+    }
+    @media (hover: hover) {
+        .contenedor_productos .contenedor_card_pizza:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, .16);
+        }
+    }
+}
+
 .contenedor_productos .imagen_card_pizza img {
     display: block;
     width: 100%;
@@ -1823,6 +1840,46 @@ body {
 }
 .contenedor_card_pizza .boton_carrito:hover i,
 .info_pizza .boton_carrito:hover i { color: var(--mm-negro); }
+
+/* Modal de producto agregado */
+.modal_carrito {
+    box-sizing: border-box;
+    width: min(440px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    margin: auto;
+    padding: 32px;
+    border: 1px solid var(--mm-borde);
+    border-radius: var(--mm-radio);
+    background: var(--mm-superficie);
+    color: var(--mm-negro);
+    box-shadow: var(--mm-sombra);
+    text-align: center;
+}
+.modal_carrito::backdrop { background: rgba(0, 0, 0, .6); }
+.modal_carrito_icono { color: var(--mm-dorado); font-size: 40px; }
+.modal_carrito h2 { margin: 12px 0; font-size: 24px; }
+.modal_carrito p { margin: 0 0 24px; color: var(--mm-texto-secundario); overflow-wrap: anywhere; }
+.modal_carrito_acciones { display: grid; gap: 10px; }
+.modal_carrito_acciones a {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 2px solid var(--mm-negro);
+    border-radius: 9px;
+    font: 600 16px/1.35 Arial, Helvetica, sans-serif;
+    text-decoration: none;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+.modal_carrito_finalizar { background: var(--mm-negro); color: #fff; }
+.modal_carrito_continuar { background: var(--mm-superficie); color: var(--mm-negro); }
+.modal_carrito_acciones a:hover { background: var(--mm-dorado); border-color: var(--mm-dorado); color: var(--mm-negro); }
+.modal_carrito_acciones a:focus-visible { outline: 3px solid var(--mm-dorado-texto); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+    .modal_carrito_acciones a { transition: none; }
+}
 
 
 /* Pizzas */

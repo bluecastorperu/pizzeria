@@ -47,7 +47,7 @@ function PanelCliente({ email, logout }) {
         if (!guardarFavoritos(email, siguiente)) { setError('No pudimos guardar tus favoritos en este navegador.'); return; }
         setFavoritos(siguiente); setError(''); setMensaje(siguiente.includes(id) ? 'Pizza guardada en favoritos.' : 'Pizza retirada de favoritos.');
     };
-    const agregarPizza = p => agregarAlCarrito({ id: p.id, nombre: p.name, precio: p.price, img: p.img, count: 1 });
+    const agregarPizza = (p, mostrarModal = true) => agregarAlCarrito({ id: p.id, nombre: p.name, precio: p.price, img: p.img, count: 1 }, { mostrarModal });
     const prepararRepeticion = pedido => {
         setError(''); setMensaje('');
         const productos = pedido.productos.map(p => ({ anterior: p, actual: catalogo.find(c => c.id === p.id) }));
@@ -62,7 +62,7 @@ function PanelCliente({ email, logout }) {
             setError('Hay una pizza de este pedido en tu carrito con un precio anterior. Retírala del carrito antes de repetir el pedido.');
             return;
         }
-        repeticion.productos.forEach(p => { for (let i=0; i<p.anterior.count; i++) agregarPizza(p.actual); });
+        repeticion.productos.forEach(p => { for (let i=0; i<p.anterior.count; i++) agregarPizza(p.actual, false); });
         setRepeticion(null); navigate('/carrito');
     };
     const eliminarLocales = () => {
