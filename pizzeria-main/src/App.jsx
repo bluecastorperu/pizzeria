@@ -12,6 +12,7 @@ import NotFound from './pages/NotFound'
 import { useContext } from 'react'
 import UserContext from './context/UserContext'
 import Admin from './pages/Admin'
+import ModalCarrito from './components/ModalCarrito'
 
 
 function App() {
@@ -38,6 +39,7 @@ function App() {
       <Route path="*" element={<NotFound />} />
     </Routes>
     <Footer></Footer>
+    <ModalCarrito />
     </>
   )
 }

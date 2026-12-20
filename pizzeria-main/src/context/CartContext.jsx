@@ -26,7 +26,9 @@ const CartProvider = ({ children }) => {
  // Recuperar el carrito al iniciar la aplicación
     const [cart, setCart] = useState(recuperarCarrito);
     const [avisoCarrito, setAvisoCarrito] = useState(null);
+    const [productoAgregado, setProductoAgregado] = useState(null);
     const cerrarAviso = useCallback(() => setAvisoCarrito(null), []);
+    const cerrarModalCarrito = useCallback(() => setProductoAgregado(null), []);
 
 
 
@@ -42,7 +44,7 @@ const CartProvider = ({ children }) => {
 
 
 // Agregar una pizza
-    const agregarAlCarrito = (pizza) => {
+    const agregarAlCarrito = (pizza, { mostrarModal = false } = {}) => {
         setCart(anterior => {
             const existe = anterior.some(
                 item => item.id === pizza.id
@@ -59,7 +61,13 @@ const CartProvider = ({ children }) => {
             return [...anterior, { ...pizza, count: 1 }];
         });
 
-        setAvisoCarrito({ nombre: pizza.nombre || pizza.name || "Pizza" });
+        const producto = { nombre: pizza.nombre || pizza.name || "Pizza" };
+        if (mostrarModal) {
+            cerrarAviso();
+            setProductoAgregado(producto);
+        } else {
+            setAvisoCarrito(producto);
+        }
     };
 
 
@@ -89,6 +97,7 @@ const CartProvider = ({ children }) => {
     const vaciarCarrito = () => {
         setCart([]);
         cerrarAviso();
+        cerrarModalCarrito();
     };
 
 // Calcular el total
@@ -113,7 +122,9 @@ const CartProvider = ({ children }) => {
                 sumaTotalcarrito,
                 cantidadProductos,
                 avisoCarrito,
-                cerrarAviso
+                cerrarAviso,
+                productoAgregado,
+                cerrarModalCarrito
             }}
         >
             {children}

@@ -21,7 +21,7 @@ export default function CardPizza({id, img, nombre, precio='0', ingredientes}) {
           <div className='precio_pizza'>Precio: ${precio.toLocaleString()}</div>
           <div className='botones_card_pizza'>
             <button id='ver_mas' className='boton_ver_mas' onClick={verMas}><i className="bi bi-search">&nbsp;Ver más</i></button>
-            <button id='sumar_al_carrito' className='boton_carrito' onClick={() => agregarAlCarrito({id, img, nombre, precio, count: 1 })}><i className="bi bi-cart"></i>&nbsp;Añadir</button>
+            <button id='sumar_al_carrito' className='boton_carrito' onClick={() => agregarAlCarrito({id, img, nombre, precio, count: 1 }, { mostrarModal: true })}><i className="bi bi-cart"></i>&nbsp;Añadir</button>
           </div>
         </div>
       </div>

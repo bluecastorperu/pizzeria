@@ -50,7 +50,7 @@ export default function Pizza() {
             <button
               id="sumar_al_carrito"
               className="boton_carrito"
-              onClick={() => agregarAlCarrito({ ...pizza, count: 1, precio: pizza.price, nombre: pizza.name })}
+              onClick={() => agregarAlCarrito({ ...pizza, count: 1, precio: pizza.price, nombre: pizza.name }, { mostrarModal: true })}
             >
               <i className="bi bi-cart"></i>&nbsp;Añadir
             </button>
