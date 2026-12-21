@@ -66,8 +66,28 @@ const addUser = async (email, passwordHash) => {
     return rows[0];
 };
 
+const getPasswordHashById = async (id) => {
+    const { rows } = await pool.query(
+        "SELECT password_hash FROM users WHERE id = $1",
+        [id]
+    );
+    return rows[0]?.password_hash || null;
+};
+
+const updatePasswordHash = async (id, currentHash, newHash) => {
+    const { rowCount } = await pool.query(
+        `UPDATE users
+         SET password_hash = $3
+         WHERE id = $1 AND password_hash = $2`,
+        [id, currentHash, newHash]
+    );
+    return rowCount === 1;
+};
+
 export const authModel = {
     getUserByEmail,
     getUserById,
-    addUser
+    addUser,
+    getPasswordHashById,
+    updatePasswordHash
 };

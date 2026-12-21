@@ -179,9 +179,42 @@ const me = (req, res) => {
     });
 };
 
+const changePassword = async (req, res) => {
+    const { currentPassword, newPassword } = req.body || {};
+    if (typeof currentPassword !== "string" || !currentPassword.trim() ||
+        Buffer.byteLength(currentPassword, "utf8") > 72) {
+        return res.status(400).json({ error: "Ingresa tu contraseña actual" });
+    }
+    if (typeof newPassword !== "string" || newPassword.length < 8 ||
+        !newPassword.trim() || Buffer.byteLength(newPassword, "utf8") > 72) {
+        return res.status(400).json({ error: "La nueva contraseña debe tener al menos 8 caracteres y no superar la longitud permitida" });
+    }
+
+    try {
+        const currentHash = await authModel.getPasswordHashById(req.user.id);
+        if (!currentHash || !await bcrypt.compare(currentPassword, currentHash)) {
+            return res.status(401).json({ error: "La contraseña actual es incorrecta" });
+        }
+        if (await bcrypt.compare(newPassword, currentHash)) {
+            return res.status(400).json({ error: "La nueva contraseña debe ser distinta de la actual" });
+        }
+
+        const newHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+        const updated = await authModel.updatePasswordHash(req.user.id, currentHash, newHash);
+        if (!updated) {
+            return res.status(409).json({ error: "No se pudo actualizar la contraseña. Inténtalo nuevamente" });
+        }
+        return res.status(200).json({ message: "Contraseña actualizada correctamente" });
+    } catch (error) {
+        console.error("Error al cambiar contraseña:", error.code || error.name);
+        return res.status(500).json({ error: "Error interno del servidor" });
+    }
+};
+
 export const authController = {
     register,
     login,
-    me
+    me,
+    changePassword
 };
 

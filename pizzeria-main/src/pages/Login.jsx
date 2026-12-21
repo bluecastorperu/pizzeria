@@ -72,15 +72,6 @@ export default function Login() {
 
             return;
         }
-        if (password.length < 6) {
-
-            setError(
-                "Tu contraseña debe tener al menos 6 caracteres."
-            );
-
-            return;
-        }
-
         setProcesando(true);
 
         try {
@@ -260,7 +251,6 @@ export default function Login() {
                             onChange={handlePassword}
                             value={password}
                             disabled={procesando}
-                            minLength={6}
                             required
                         />
 
@@ -288,10 +278,6 @@ export default function Login() {
                         </button>
 
                     </div>
-
-                    <small className="auth_ayuda">
-                        Mínimo 6 caracteres.
-                    </small>
 
                 </div>
 

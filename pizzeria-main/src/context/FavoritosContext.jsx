@@ -24,9 +24,7 @@ function FavoritosSesion({ token, children }) {
         if (!respuesta.ok) {
             if (respuesta.status === 401) throw new Error('Tu sesión venció. Inicia sesión nuevamente.');
             const datos = await respuesta.json();
-            const error = new Error(datos.error || 'No se pudieron guardar los favoritos.');
-            error.status = respuesta.status;
-            throw error;
+            throw new Error(datos.error || 'No se pudieron guardar los favoritos.');
         }
         return respuesta.status === 204 ? null : respuesta.json();
     }, [token]);
@@ -73,42 +71,7 @@ function FavoritosSesion({ token, children }) {
         }
     };
 
-    const importar = async ids => {
-        if (operacion.current || estado !== 'listo') return null;
-        operacion.current = true;
-        setOcupado(true);
-        setError('');
-        let importados = 0;
-        const omitidos = [];
-        try {
-            for (const id of ids) {
-                if (controller.current?.signal.aborted) return null;
-                if (favoritos.includes(id)) continue;
-                if (typeof id !== 'string' || !id.length || id.length > 20) {
-                    omitidos.push(id);
-                    continue;
-                }
-                try {
-                    await solicitar(`/${encodeURIComponent(id)}`, { method: 'PUT', signal: controller.current?.signal });
-                    setFavoritos(actual => actual.includes(id) ? actual : [...actual, id]);
-                    importados++;
-                } catch (e) {
-                    if (e.status === 404) omitidos.push(id);
-                    else throw e;
-                }
-            }
-            return { importados, omitidos };
-        } catch (e) {
-            if (e.name === 'AbortError') return null;
-            setError(e.message || 'No se pudieron importar todos los favoritos.');
-            return { importados, omitidos, incompleto: true };
-        } finally {
-            operacion.current = false;
-            setOcupado(false);
-        }
-    };
-
-    return <FavoritosContext.Provider value={{ favoritos, estado, error, ocupado, alternar, importar, cargar }}>
+    return <FavoritosContext.Provider value={{ favoritos, estado, error, ocupado, alternar, cargar }}>
         {children}
     </FavoritosContext.Provider>;
 }

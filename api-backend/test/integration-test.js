@@ -4,6 +4,7 @@ import express from "express";
 import request from "supertest";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import bcrypt from "bcryptjs";
 
 import { pool } from "../db/connection.js";
 import api from "../app.js";
@@ -376,6 +377,36 @@ test("Los favoritos requieren autenticación y están aislados por cuenta", asyn
     assert.equal((await clienteAuth(request(api).delete(ruta))).status, 204);
     assert.equal((await clienteAuth(request(api).delete(ruta))).status, 204);
     assert.deepEqual((await clienteAuth(request(api).get("/api/favorites"))).body, []);
+});
+
+test("Cambiar contraseña verifica la actual y permite iniciar sesión con la nueva", async () => {
+    const actual = "ClaveAnterior!1";
+    const nueva = "ClaveNuevaSegura!2";
+    const hashActual = await bcrypt.hash(actual, 4);
+    await pool.query("UPDATE users SET password_hash = $2 WHERE id = $1", [cliente.id, hashActual]);
+
+    assert.equal((await request(api).put("/api/auth/password").send({
+        currentPassword: actual, newPassword: nueva
+    })).status, 401);
+    assert.equal((await request(api).put("/api/auth/password").set("Authorization", `Bearer ${tokenCliente}`).send({
+        currentPassword: "incorrecta", newPassword: nueva
+    })).status, 401);
+    assert.equal((await request(api).put("/api/auth/password").set("Authorization", `Bearer ${tokenCliente}`).send({
+        currentPassword: actual, newPassword: "corta"
+    })).status, 400);
+    assert.equal((await request(api).put("/api/auth/password").set("Authorization", `Bearer ${tokenCliente}`).send({
+        currentPassword: actual, newPassword: actual
+    })).status, 400);
+    assert.equal((await request(api).put("/api/auth/password").set("Authorization", `Bearer ${tokenCliente}`).send({
+        currentPassword: actual, newPassword: nueva
+    })).status, 200);
+
+    const ingresoAnterior = await request(api).post("/api/auth/login")
+        .send({ email: cliente.email, password: actual });
+    assert.equal(ingresoAnterior.status, 401);
+    const ingresoNuevo = await request(api).post("/api/auth/login")
+        .send({ email: cliente.email, password: nueva });
+    assert.equal(ingresoNuevo.status, 200);
 });
 
 // Cerrar conexiones

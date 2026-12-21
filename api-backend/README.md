@@ -81,11 +81,13 @@ Las rutas requieren autenticación y operan únicamente sobre la cuenta asociada
 | `PUT /api/favorites/:id` | Guardar una pizza disponible; repetir la solicitud no crea duplicados. |
 | `DELETE /api/favorites/:id` | Quitar un favorito, incluso si la pizza está desactivada. |
 
-Una pizza desactivada permanece en favoritos, pero desaparece del catálogo público hasta que se reactive. En el perfil se puede importar explícitamente la lista antigua de este navegador: se suma a la cuenta sin borrar los datos locales y se informa de los elementos no disponibles o errores. Borrar los datos locales no elimina los favoritos del servidor.
+Una pizza desactivada permanece en favoritos, pero desaparece del catálogo público hasta que se reactive. Los favoritos antiguos guardados en el navegador no se importan ni se borran automáticamente.
 
 ## Autenticación
 
-`POST /api/auth/register` y `POST /api/auth/login` reciben `email` y `password`; devuelven un token. `GET /api/auth/me` requiere el token.
+`POST /api/auth/register` y `POST /api/auth/login` reciben `email` y `password`; devuelven un token. `GET /api/auth/me` requiere el token. `PUT /api/auth/password` requiere autenticación y recibe `currentPassword` y `newPassword`; verifica la contraseña actual y exige que la nueva tenga al menos ocho caracteres.
+
+Para instalaciones existentes que usan `pizzeria_app`, un administrador de PostgreSQL debe permitir actualizar únicamente el hash de contraseña con `GRANT UPDATE (password_hash) ON users TO pizzeria_app;`.
 
 ## Pruebas
 

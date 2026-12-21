@@ -8,5 +8,6 @@ const router = Router();
 router.post("/login", validateCredentials, authController.login);
 router.post("/register", validateCredentials, authController.register);
 router.get("/me", authMiddleware, authController.me);
+router.put("/password", authMiddleware, authController.changePassword);
 
 export default router;

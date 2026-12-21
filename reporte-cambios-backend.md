@@ -54,7 +54,8 @@ Algunos archivos cambiaron sus finales de línea de CRLF a LF. Por eso Git puede
 - **Líneas anteriores 188–192:** se retiró el aviso de que no pudo guardarse el historial en el navegador; ya no se intenta guardar allí.
 - **Línea anterior 200; línea actual 186:** el enlace «Ver mis pedidos» ya no depende de `historialGuardado`; se muestra si hay una sesión activa.
 - **Motivo:** evitar dos historiales distintos y consultar el pedido persistido en la cuenta.
-- **Importante:** sigue apareciendo el aviso de que no se ha realizado ningún cobro; almacenar el pedido no significa que exista una pasarela de pago.
+- **Importante:** el checkout registra y confirma el pedido, pero no integra una pasarela de pago.
+- **Confirmación:** la pantalla informa que pronto se contactará al cliente para continuar con su compra; se eliminó la etiqueta de «pedido de demostración» y el aviso sobre el cobro.
 
 ## 6. Perfil: historial desde la cuenta
 
@@ -63,10 +64,12 @@ Algunos archivos cambiaron sus finales de línea de CRLF a LF. Por eso Git puede
 - **Líneas anteriores 5 y 23:** se dejó de importar y usar `leerPedidos(email)` para mostrar pedidos guardados en el navegador.
 - **Código actual:** líneas 25–27 y 47–64. El perfil consulta `GET /api/orders` con el token y maneja carga, error y sesión vencida.
 - **Línea anterior 53:** se reemplazó la lectura de `pedido.productos` por `pedido.items`, con los campos que devuelve la API (línea actual 76). Se mantiene «Volver a pedir» y se comprueban los precios vigentes.
-- **Línea anterior 70:** se quitó `setPedidos([])` al borrar datos locales. Borrar datos del navegador no debe hacer desaparecer pedidos guardados en el servidor.
+- **Línea anterior 70:** se eliminó la gestión de datos locales del perfil; los pedidos guardados en el servidor se mantienen.
 - **Líneas anteriores 90–95:** se sustituyeron el aviso y la representación del historial de demostración por datos de la API: número, fecha, estado, detalle y total (líneas actuales 113–122).
-- **Líneas anteriores 108–110:** se actualizaron los textos de la cuenta para distinguir favoritos locales, antiguos pedidos de demostración y pedidos del servidor.
-- **Importante:** los pedidos antiguos que solo existían en el navegador no se migran automáticamente y no aparecen en el historial del servidor. No se borran automáticamente; la opción de borrar datos locales sigue permitiendo eliminarlos junto con los favoritos.
+- **Líneas anteriores 108–110:** se actualizaron los textos de la cuenta para indicar que los pedidos y favoritos pertenecen a la cuenta.
+- **Importante:** los pedidos antiguos que solo existían en el navegador no se migran ni se borran automáticamente y no aparecen en el historial del servidor.
+- **Diseño:** el perfil ocupa el ancho disponible hasta su límite máximo, también cuando no hay pedidos, y conserva la distribución adaptable para pantallas pequeñas.
+- **Navegación:** se retiró el cierre de sesión duplicado del perfil; permanece en la barra superior, que incluye un menú móvil desplegable sobre el contenido sin desplazarlo.
 
 ## 7. Permisos de ingredientes
 
@@ -99,6 +102,8 @@ Algunos archivos cambiaron sus finales de línea de CRLF a LF. Por eso Git puede
 - **Líneas actuales 46–52:** se muestra `data.error` para respuestas de validación (`400`) o correo duplicado (`409`). Para otros errores o fallos de conexión se ofrece un mensaje general apropiado.
 - **Motivo:** el servidor devuelve los errores de registro en el campo `error`, no en `message`; el formulario anterior ocultaba la causa. No se modificaron los mensajes del inicio de sesión.
 - **Validación:** la compilación del frontend pasó y se comprobó que la API rechaza una contraseña de siete caracteres con el mensaje correspondiente. Esto identifica una posible causa del problema reportado, pero no confirma qué ocurrió en el intento del usuario.
+- **Inicio de sesión:** se retiraron el aviso y la validación de mínimo seis caracteres. El formulario sigue solicitando una contraseña; la regla de ocho caracteres se mantiene en el registro.
+- **Cambio de contraseña:** se añadió una opción en «Mi cuenta» que verifica la contraseña actual, valida y confirma la nueva contraseña, y la actualiza con hash bcrypt. La API requiere sesión autenticada y el rol restringido solo recibe permiso de actualización para la columna del hash. Las 14 pruebas backend pasan, incluida la verificación de contraseña incorrecta, contraseña débil e inicio de sesión posterior con la nueva; la compilación frontend también pasó.
 
 ## 10. Panel de administración real
 
@@ -128,13 +133,13 @@ Algunos archivos cambiaron sus finales de línea de CRLF a LF. Por eso Git puede
 - `api-backend/routes/pizza.route.js`: cambiaron los finales de línea y se añadieron rutas administrativas; los dos `GET` públicos permanecen.
 - En los controladores y el modelo también se compactaron exportaciones o se reescribieron expresiones equivalentes. No debe interpretarse cada línea marcada con `-` como una función eliminada.
 - `api-backend/app.js` incorpora las rutas de ingredientes, pedidos y favoritos; no se retiraron rutas.
-- `pizzeria-main/src/utilidades/pedidosLocales.jsx` permanece en el proyecto. Los favoritos antiguos se pueden importar y la opción de borrar datos locales sigue usándose.
+- `pizzeria-main/src/utilidades/pedidosLocales.jsx` permanece para el formato de precios y fechas; se retiraron las funciones de datos locales antiguas.
 
 ## 14. Favoritos asociados a la cuenta
 
 - Se creó la tabla `favorites` con referencias a usuarios y pizzas y una clave que evita duplicados. Se añadió una migración aditiva para bases existentes y se actualizaron los permisos del rol de aplicación.
 - La API permite consultar, añadir y quitar favoritos de la cuenta autenticada. Una pizza desactivada se conserva como favorita y puede quitarse, pero no se muestra en el catálogo hasta ser reactivada.
-- La tienda, el detalle y el perfil comparten el estado de favoritos. El perfil permite importar los favoritos antiguos del navegador sin borrar los datos originales ni reemplazar los del servidor. Borrar los datos locales tampoco borra los favoritos del servidor.
+- La tienda, el detalle y el perfil comparten el estado de favoritos. Los favoritos y pedidos antiguos del navegador ya no se usan, importan ni borran automáticamente; los datos actuales se guardan en la cuenta.
 - El control de favoritos muestra un corazón sobre la imagen en la tarjeta y el detalle; si se pulsa sin sesión, abre un aviso con acceso al inicio de sesión. El usuario debe volver a pulsar el corazón después de ingresar para guardar la pizza.
 - La migración se aplicó a la base local. Para otras bases existentes y para el rol restringido, deben seguirse los pasos del README. Se añadieron pruebas de autenticación, aislamiento, duplicados y disponibilidad.
 - La compilación del frontend y las pruebas automáticas del backend pasaron. Queda pendiente la comprobación manual de la interfaz y de las rutas en Thunder Client.
