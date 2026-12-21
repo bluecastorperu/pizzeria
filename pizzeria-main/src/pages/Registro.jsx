@@ -69,10 +69,10 @@ export default function Registro() {
 
             return;
         }
-        if (contraseña.length < 6) {
+        if (contraseña.length < 8) {
 
             setError(
-                "Tu contraseña debe tener al menos 6 caracteres."
+                "Tu contraseña debe tener al menos 8 caracteres."
             );
 
             return;
@@ -107,7 +107,7 @@ export default function Registro() {
 
             } else {
                 setError(
-                    "No pudimos crear tu cuenta. Revisa tus datos o intenta iniciar sesión si ya estás registrado."
+                    result.message
                 );
             }
 
@@ -262,7 +262,7 @@ export default function Registro() {
                                 setContraseña(e.target.value);
                                 setError("");
                             }}
-                            minLength={6}
+                            minLength={8}
                             disabled={procesando}
                             required/>
 
@@ -292,7 +292,7 @@ export default function Registro() {
                     </div>
 
                     <small className="auth_ayuda">
-                        Mínimo 6 caracteres.
+                        Mínimo 8 caracteres.
                     </small>
 
                 </div>

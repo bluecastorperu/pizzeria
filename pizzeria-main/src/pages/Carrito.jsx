@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import UserContext from '../context/UserContext';
 import '../assets/css/ConfirmacionPedido.css';
-import { guardarPedidoLocal } from '../utilidades/pedidosLocales.jsx';
 
 
 export default function Carrito() {
@@ -91,23 +90,16 @@ export default function Carrito() {
             }
 
             if (!response.ok) {
+                if (response.status === 409) {
+                    const datos = await response.json();
+                    setError(datos.error || "El carrito contiene productos que ya no están disponibles.");
+                    return;
+                }
                 setError("No pudimos confirmar tu pedido. Tu carrito sigue guardado. Inténtalo nuevamente.");
                 return;
             }
 
-            
-            await response.json();
-
-    // Guardar el historial es una operación local
-            
-
-            let historialGuardado = false;
-            try {
-                historialGuardado = guardarPedidoLocal(email, resumen);
-            } catch {
-                historialGuardado = false;
-            }
-            setPedidoConfirmado({ ...resumen, historialGuardado });
+            setPedidoConfirmado(resumen);
             vaciarCarrito();
         } catch {
             setError("No pudimos comprobar la confirmación del pedido. Tu carrito sigue guardado. Inténtalo nuevamente.");
@@ -185,19 +177,13 @@ export default function Carrito() {
                         Este es un pedido de demostración. No se ha realizado ningún cobro.
                     </p>
 
-                    {!pedidoConfirmado.historialGuardado && (
-                        <p role="status" className="confirmacion_demo">
-                            Tu pedido está confirmado, pero no fue posible guardarlo en el historial de este navegador.
-                        </p>
-                    )}
-
                     <div className="confirmacion_despedida">
                         <i className="bi bi-heart" aria-hidden="true"></i>
                         <h3>¡Esperamos verte pronto!</h3>
                         <p>Gracias por elegirnos para compartir un momento delicioso.</p>
                     </div>
 
-                    {pedidoConfirmado.historialGuardado && token && (
+                    {token && (
                         <Link to="/profile" className="btn_seguir_comprando confirmacion_volver">
                             <i className="bi bi-receipt" aria-hidden="true"></i>
                             Ver mis pedidos

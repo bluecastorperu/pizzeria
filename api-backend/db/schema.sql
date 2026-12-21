@@ -38,6 +38,8 @@ CREATE TABLE pizzas (
     name VARCHAR(100) NOT NULL,
     "desc" TEXT NOT NULL,
     img TEXT NOT NULL,
+    image_data BYTEA,
+    image_type VARCHAR(20),
     price INTEGER NOT NULL CHECK (price > 0),
     available BOOLEAN NOT NULL DEFAULT TRUE,
     created_by INTEGER NOT NULL REFERENCES users(id),
@@ -57,6 +59,12 @@ CREATE TABLE pizza_ingredients (
     ingredient_id INTEGER NOT NULL REFERENCES ingredients(id),
 
     PRIMARY KEY (pizza_id, ingredient_id)
+);
+
+CREATE TABLE favorites (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    pizza_id VARCHAR(20) NOT NULL REFERENCES pizzas(id),
+    PRIMARY KEY (user_id, pizza_id)
 );
 -- 7. TABLA DE PEDIDOS
 

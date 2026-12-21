@@ -1755,6 +1755,37 @@ body {
     font-weight: 700;
     text-transform: capitalize;
 }
+.boton_favorito {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    align-self: flex-start;
+    justify-self: start;
+    width: 44px;
+    min-height: 44px;
+    padding: 8px;
+    border: 1px solid #aaa;
+    border-radius: 9px;
+    background: #fff;
+    color: #202020;
+    font: 600 20px/1 Arial, Helvetica, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+.boton_favorito[aria-pressed="true"] { color: #a61b1b; border-color: #a61b1b; }
+.boton_favorito:disabled { opacity: .6; cursor: not-allowed; }
+.boton_favorito:focus-visible { outline: 3px solid var(--mm-dorado-texto); outline-offset: 3px; }
+.contenedor_productos .imagen_card_pizza,
+.pizza_individual .imagen_pizza { position: relative; }
+.contenedor_productos .imagen_card_pizza > .boton_favorito,
+.pizza_individual .imagen_pizza > .boton_favorito {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+.favoritos_error { margin: 12px auto; padding: 12px; max-width: 1200px; color: #a61b1b; background: #fff0ee; }
 .contenedor_card_pizza .detalle {
     display: flex;
     flex: 1;
@@ -1860,7 +1891,8 @@ body {
 .modal_carrito h2 { margin: 12px 0; font-size: 24px; }
 .modal_carrito p { margin: 0 0 24px; color: var(--mm-texto-secundario); overflow-wrap: anywhere; }
 .modal_carrito_acciones { display: grid; gap: 10px; }
-.modal_carrito_acciones a {
+.modal_carrito_acciones a,
+.modal_carrito_acciones button {
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -1871,14 +1903,15 @@ body {
     border-radius: 9px;
     font: 600 16px/1.35 Arial, Helvetica, sans-serif;
     text-decoration: none;
+    cursor: pointer;
     transition: background-color .18s ease, color .18s ease, border-color .18s ease;
 }
 .modal_carrito_finalizar { background: var(--mm-negro); color: #fff; }
 .modal_carrito_continuar { background: var(--mm-superficie); color: var(--mm-negro); }
-.modal_carrito_acciones a:hover { background: var(--mm-dorado); border-color: var(--mm-dorado); color: var(--mm-negro); }
-.modal_carrito_acciones a:focus-visible { outline: 3px solid var(--mm-dorado-texto); outline-offset: 3px; }
+.modal_carrito_acciones :is(a, button):hover { background: var(--mm-dorado); border-color: var(--mm-dorado); color: var(--mm-negro); }
+.modal_carrito_acciones :is(a, button):focus-visible { outline: 3px solid var(--mm-dorado-texto); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
-    .modal_carrito_acciones a { transition: none; }
+    .modal_carrito_acciones :is(a, button) { transition: none; }
 }
 
 
