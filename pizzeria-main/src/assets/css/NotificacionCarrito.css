@@ -69,12 +69,12 @@
 
 @media (max-width: 700px) {
     .carrito_navbar .mm_globo_carrito {
-        left: 0;
-        right: auto;
+        left: auto;
+        right: 0;
     }
     .carrito_navbar .mm_globo_carrito::before {
-        left: 24px;
-        right: auto;
+        left: auto;
+        right: 24px;
     }
 }
 

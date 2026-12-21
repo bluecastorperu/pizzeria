@@ -1676,6 +1676,8 @@ body {
     min-height: 44px;
     color: #fff;
 }
+.navbar_menu_toggle { display: none; }
+.navbar_cerrar_sesion { border: 0; padding: 0; background: transparent; font: inherit; cursor: pointer; }
 .navbar_home .text_item_menu_principal.active,
 .navbar_home .text_item_menu_principal:hover,
 .navbar_home .ico_menu_principal i { color: var(--mm-dorado); }
@@ -1992,7 +1994,7 @@ body {
 
 /* NAVBAR*/
 
-.navbar_home a:focus-visible { outline: 3px solid var(--mm-dorado); outline-offset: 3px; }
+.navbar_home :is(a, button):focus-visible { outline: 3px solid var(--mm-dorado); outline-offset: 3px; }
 .contenedor_card_pizza button:focus-visible,
 .info_pizza button:focus-visible,
 .mm_pagina_simple :is(a, button):focus-visible {
@@ -2007,8 +2009,12 @@ body {
     .carrito_contenedor { grid-template-columns: minmax(0, 1fr); max-width: 750px; }
 }
 @media (max-width: 700px) {
-    .navbar_column_1 { width: 100%; }
-    .navbar_home .carrito_navbar { margin-left: 0; }
+    .navbar_column_1 { display: contents; }
+    .navbar_home .titulo_navbar { flex: 1 1 150px; }
+    .navbar_home .carrito_navbar { order: 1; margin-left: auto; }
+    .navbar_menu_toggle { order: 2; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #777; border-radius: 9px; background: transparent; color: #fff; font-size: 24px; cursor: pointer; }
+    .navbar_home .menu_principal { position: absolute; top: 100%; left: 0; z-index: 3; box-sizing: border-box; width: 100%; max-height: calc(100dvh - 100%); overflow-y: auto; display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 8px clamp(16px, 5vw, 100px) 12px; border-top: 1px solid #555; background: var(--mm-negro); box-shadow: 0 8px 14px rgba(0,0,0,.2); }
+    .navbar_home .menu_principal.menu_abierto { display: flex; }
     .pizza_individual .contenedor_pizza { grid-template-columns: minmax(0, 1fr); padding: 18px; }
 }
 @media (max-width: 600px) {

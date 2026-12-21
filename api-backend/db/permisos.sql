@@ -22,6 +22,9 @@ TO pizzeria_app;
 GRANT INSERT (email, password_hash) ON users
 TO pizzeria_app;
 
+GRANT UPDATE (password_hash) ON users
+TO pizzeria_app;
+
 -- 2. Catalogo de pizzas
 
 GRANT SELECT, INSERT, UPDATE ON pizzas

@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import UserContext from '../context/UserContext';
 import { CartContext } from '../context/CartContext';
-import { leerFavoritos, borrarDatosLocales, precioCLP, fechaCL } from '../utilidades/pedidosLocales.jsx';
+import { precioCLP, fechaCL } from '../utilidades/pedidosLocales.jsx';
 import { imagenPizza } from '../utilidades/imagenPizza';
 import { useFavoritos } from '../context/FavoritosContext';
 import BotonFavorito from '../components/BotonFavorito';
@@ -28,15 +28,17 @@ function PanelCliente({ email, token, logout }) {
     const [pedidos, setPedidos] = useState([]);
     const [cargaPedidos, setCargaPedidos] = useState('cargando');
     const [intentoPedidos, setIntentoPedidos] = useState(0);
-    const { favoritos, estado: estadoFavoritos, error: errorFavoritos, ocupado: favoritosOcupados, alternar, importar, cargar: cargarFavoritos } = useFavoritos();
-    const favoritosLocales = leerFavoritos(email);
+    const { favoritos, estado: estadoFavoritos, error: errorFavoritos, ocupado: favoritosOcupados, alternar, cargar: cargarFavoritos } = useFavoritos();
     const [catalogo, setCatalogo] = useState([]);
     const [carga, setCarga] = useState('cargando');
     const [intento, setIntento] = useState(0);
     const [mensaje, setMensaje] = useState('');
     const [error, setError] = useState('');
-    const [confirmarBorrado, setConfirmarBorrado] = useState(false);
     const [repeticion, setRepeticion] = useState(null);
+    const [passwordActual, setPasswordActual] = useState('');
+    const [passwordNueva, setPasswordNueva] = useState('');
+    const [confirmacionPassword, setConfirmacionPassword] = useState('');
+    const [cambiandoPassword, setCambiandoPassword] = useState(false);
 
 
     useEffect(() => {
@@ -68,11 +70,14 @@ function PanelCliente({ email, token, logout }) {
     }, [token, intentoPedidos]);
 
 
-    const cambiarSeccion = valor => { setSeccion(valor); setMensaje(''); setError(''); setRepeticion(null); setConfirmarBorrado(false); };
-    const importarFavoritos = async () => {
+    const cambiarSeccion = valor => {
+        setSeccion(valor);
         setMensaje('');
-        const resultado = await importar([...new Set(favoritosLocales)]);
-        if (resultado) setMensaje(`Se importaron ${resultado.importados} favoritos. ${resultado.omitidos.length ? `${resultado.omitidos.length} no están disponibles o no son válidos. ` : ''}${resultado.incompleto ? 'La importación quedó incompleta. ' : ''}Los datos locales se conservaron.`);
+        setError('');
+        setRepeticion(null);
+        setPasswordActual('');
+        setPasswordNueva('');
+        setConfirmacionPassword('');
     };
     const agregarPizza = (p, mostrarModal = true) => agregarAlCarrito({ id: p.id, nombre: p.name, precio: p.price, img: imagenPizza(p.img), count: 1 }, { mostrarModal });
     const prepararRepeticion = pedido => {
@@ -92,13 +97,40 @@ function PanelCliente({ email, token, logout }) {
         repeticion.productos.forEach(p => { for (let i=0; i<p.anterior.count; i++) agregarPizza(p.actual, false); });
         setRepeticion(null); navigate('/carrito');
     };
-    const eliminarLocales = () => {
-        if (!borrarDatosLocales(email)) { setError('No pudimos borrar los datos locales.'); return; }
-        setConfirmarBorrado(false); setError(''); setMensaje('Tus datos locales se han borrado. Los pedidos y favoritos del servidor permanecen disponibles.');
-    };
-    const salir = () => { logout(); navigate('/login', { replace:true }); };
+    const cambiarPassword = async evento => {
+        evento.preventDefault();
+        if (cambiandoPassword) return;
+        setMensaje('');
+        setError('');
+        if (passwordNueva !== confirmacionPassword) {
+            setError('La nueva contraseña y su confirmación no coinciden.');
+            return;
+        }
 
-    return <main className="mm-panel">
+        setCambiandoPassword(true);
+        try {
+            const respuesta = await fetch('http://localhost:5001/api/auth/password', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ currentPassword: passwordActual, newPassword: passwordNueva })
+            });
+            const datos = await respuesta.json();
+            if (!respuesta.ok) throw new Error(datos.error || 'No se pudo actualizar la contraseña.');
+            setPasswordActual('');
+            setPasswordNueva('');
+            setConfirmacionPassword('');
+            setMensaje('Tu contraseña se actualizó correctamente.');
+        } catch (e) {
+            setError(e.message || 'No se pudo actualizar la contraseña.');
+        } finally {
+            setCambiandoPassword(false);
+        }
+    };
+
+    return <main className="mm-panel mm-panel-cliente">
         <header className="mm-panel-header">
             <div className="mm-panel-avatar"><i className="bi bi-person" aria-hidden="true" /></div>
             <div><p className="mm-panel-eyebrow">Mamma Mia! / Mi cuenta</p><h1>¡Qué gusto tenerte aquí!</h1><p>Consulta tus pedidos y guarda tus pizzas favoritas.</p></div>
@@ -107,7 +139,6 @@ function PanelCliente({ email, token, logout }) {
         <div className="mm-panel-layout">
             <nav className="mm-panel-nav" aria-label="Secciones de mi cuenta">
                 {secciones.map(([id,icono,texto]) => <button type="button" key={id} aria-pressed={seccion===id} onClick={()=>cambiarSeccion(id)}><i className={`bi ${icono}`} aria-hidden="true" />{texto}</button>)}
-                <button type="button" onClick={salir}><i className="bi bi-box-arrow-right" aria-hidden="true" />Cerrar sesión</button>
             </nav>
             <section className="mm-panel-card" aria-labelledby="titulo-cliente">
                 <h2 id="titulo-cliente">{secciones.find(s=>s[0]===seccion)[2]}</h2>
@@ -129,7 +160,6 @@ function PanelCliente({ email, token, logout }) {
                 </>}
                 {seccion==='favoritos' && <>
                     <p>Tus favoritos se guardan en tu cuenta y están disponibles en otros dispositivos.</p>
-                    {favoritosLocales.length > 0 && <div className="mm-panel-note"><p>Hay favoritos antiguos en este navegador. Puedes importarlos sin borrar los datos locales.</p><button className="mm-panel-btn mm-panel-secondary" disabled={estadoFavoritos!=='listo' || favoritosOcupados} onClick={importarFavoritos}>Importar favoritos locales</button></div>}
                     {estadoFavoritos==='cargando' && <p role="status">Cargando favoritos…</p>}
                     {errorFavoritos && <div className="mm-panel-error" role="alert">{errorFavoritos} {estadoFavoritos==='error' && <button className="mm-panel-btn mm-panel-secondary" onClick={()=>cargarFavoritos()}>Reintentar</button>}</div>}
                     {carga==='cargando' && <p role="status">Cargando pizzas…</p>}
@@ -143,8 +173,30 @@ function PanelCliente({ email, token, logout }) {
                 {seccion==='cuenta' && <>
                     <div className="mm-panel-note"><strong>Correo electrónico de la sesión</strong><p>{email || 'No disponible'}</p></div>
                     <p>Tus pedidos y favoritos están asociados a tu cuenta.</p>
-                    <h3>Datos locales antiguos</h3><p>Puedes borrar los favoritos y pedidos de demostración antiguos de este navegador. Los datos del servidor no se eliminarán.</p>
-                    {confirmarBorrado ? <div className="mm-panel-note"><p>¿Eliminar los datos antiguos de este navegador? Esta acción no se puede deshacer.</p><div className="mm-panel-actions"><button className="mm-panel-btn mm-panel-danger" onClick={eliminarLocales}>Sí, eliminar</button><button className="mm-panel-btn mm-panel-secondary" onClick={()=>setConfirmarBorrado(false)}>Cancelar</button></div></div> : <button className="mm-panel-btn mm-panel-secondary" onClick={()=>setConfirmarBorrado(true)}>Borrar mis datos locales</button>}
+                    <form className="mm-panel-form" onSubmit={cambiarPassword} aria-busy={cambiandoPassword}>
+                        <h3>Cambiar contraseña</h3>
+                        <label className="mm-panel-field" htmlFor="password-actual">
+                            Contraseña actual
+                            <input id="password-actual" type="password" autoComplete="current-password"
+                                value={passwordActual} onChange={evento=>setPasswordActual(evento.target.value)}
+                                required disabled={cambiandoPassword} />
+                        </label>
+                        <label className="mm-panel-field" htmlFor="password-nueva">
+                            Nueva contraseña
+                            <input id="password-nueva" type="password" autoComplete="new-password"
+                                value={passwordNueva} onChange={evento=>setPasswordNueva(evento.target.value)}
+                                minLength={8} required disabled={cambiandoPassword} />
+                        </label>
+                        <label className="mm-panel-field" htmlFor="password-confirmacion">
+                            Confirmar nueva contraseña
+                            <input id="password-confirmacion" type="password" autoComplete="new-password"
+                                value={confirmacionPassword} onChange={evento=>setConfirmacionPassword(evento.target.value)}
+                                minLength={8} required disabled={cambiandoPassword} />
+                        </label>
+                        <button className="mm-panel-btn" type="submit" disabled={cambiandoPassword}>
+                            {cambiandoPassword ? 'Actualizando…' : 'Actualizar contraseña'}
+                        </button>
+                    </form>
                 </>}
             </section>
         </div>

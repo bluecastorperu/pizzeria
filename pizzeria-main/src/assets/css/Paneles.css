@@ -1,5 +1,6 @@
 
 .mm-panel { --mm-ink:#202020; --mm-bg:#f0f0ee; --mm-line:#ddd; --mm-gold:#e9a33c; --mm-muted:#555; color:var(--mm-ink); max-width:1200px; margin:0 auto; padding:36px 24px 48px; min-height:65vh; display:grid; gap:22px; }
+.mm-panel-cliente { width:100%; }
 .mm-panel, .mm-panel *, .mm-panel *::before, .mm-panel *::after { box-sizing:border-box; }
 .mm-panel h1 { font-size:clamp(25px,3vw,34px); line-height:1.2; margin:0; }
 .mm-panel h2 { font-size:24px; margin:0; }

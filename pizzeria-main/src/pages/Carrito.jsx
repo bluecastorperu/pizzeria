@@ -173,8 +173,8 @@ export default function Carrito() {
                         </div>
                     </section>
 
-                    <p className="confirmacion_demo">
-                        Este es un pedido de demostración. No se ha realizado ningún cobro.
+                    <p className="confirmacion_contacto">
+                        Pronto nos pondremos en contacto contigo para continuar con tu compra.
                     </p>
 
                     <div className="confirmacion_despedida">
