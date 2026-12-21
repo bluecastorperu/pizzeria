@@ -2,6 +2,7 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CartContext } from '../context/CartContext';
 import { useContext } from 'react';
+import BotonFavorito from './BotonFavorito';
 
 export default function CardPizza({id, img, nombre, precio='0', ingredientes}) {
   const navigate=useNavigate();
@@ -9,7 +10,10 @@ export default function CardPizza({id, img, nombre, precio='0', ingredientes}) {
   const verMas=()=>{navigate(`/pizza/${id}`)};
   return (
     <div className='contenedor_card_pizza'>
-      <div className='imagen_card_pizza'><img src={img}></img></div>
+      <div className='imagen_card_pizza'>
+        <img src={img}></img>
+        <BotonFavorito id={id} nombre={nombre} />
+      </div>
       <div className='titulo_card_pizza'>{nombre}</div>
       <div className='detalle'>
         <div className='descripcion'>

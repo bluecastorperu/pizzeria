@@ -5,6 +5,7 @@ const UserContext = createContext();
 export const UserProvider = ({ children }) => {
   const [token, setToken] = useState(null);
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState(null);
 
   const login = async (emailInput, password) => {
     try {
@@ -19,6 +20,7 @@ export const UserProvider = ({ children }) => {
       if (response.ok) {
         setToken(data.token);
         setEmail(data.email);
+        setRole(data.role);
         return { success: true };
       } else {
         return { success: false, message: data.message || "Login fallido" };
@@ -41,18 +43,23 @@ export const UserProvider = ({ children }) => {
       if (response.ok) {
         setToken(data.token);
         setEmail(data.email);
+        setRole("customer");
         return { success: true };
       } else {
-        return { success: false, message: data.message || "Registro fallido" };
+        const message = (response.status === 400 || response.status === 409) && typeof data.error === "string"
+          ? data.error
+          : "No pudimos crear tu cuenta. Inténtalo nuevamente.";
+        return { success: false, message };
       }
-    } catch (error) {
-      return { success: false, message: error.message };
+    } catch {
+      return { success: false, message: "No pudimos conectarnos con el servidor. Inténtalo nuevamente." };
     }
   };
 
   const logout = () => {
     setToken(null);
     setEmail("");
+    setRole(null);
   };
 
   const getProfile = async () => {
@@ -81,7 +88,7 @@ export const UserProvider = ({ children }) => {
 
   return (
     <UserContext.Provider
-      value={{ token, email, login, register, logout, getProfile }}
+      value={{ token, email, role, login, register, logout, getProfile }}
     >
       {children}
     </UserContext.Provider>

@@ -8,7 +8,7 @@ import NotificacionCarrito from './NotificacionCarrito';
 export default function Navbar() {
   const { sumaTotalcarrito } = useContext(CartContext);
   const total = sumaTotalcarrito;
-  const { token, logout } = useContext(UserContext);
+  const { token, role, logout } = useContext(UserContext);
   const navigate = useNavigate();
   return (
     <div className='navbar_home'>
@@ -25,6 +25,10 @@ export default function Navbar() {
             <div className='ico_menu_principal'><i className="bi bi-person-fill"></i></div>
             <div><NavLink to="/profile" className={({isActive})=>(isActive?'text_item_menu_principal active':'text_item_menu_principal')}>Perfil</NavLink></div>
           </div>
+          {token && role === 'admin' && <div className='item_menu_principal'>
+            <div className='ico_menu_principal'><i className="bi bi-gear-fill"></i></div>
+            <div><NavLink to="/admin" className={({isActive})=>(isActive?'text_item_menu_principal active':'text_item_menu_principal')}>Administración</NavLink></div>
+          </div>}
           <div className={!token?'ocultar':'item_menu_principal'}>
             <div className='ico_menu_principal'><i className="bi bi-lock-fill"></i></div>
             <div><Link onClick={() => {logout(); navigate("/login")}} className='text_item_menu_principal'>Cerrar Sesión</Link></div>

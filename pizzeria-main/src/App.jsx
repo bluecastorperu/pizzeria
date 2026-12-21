@@ -16,7 +16,7 @@ import ModalCarrito from './components/ModalCarrito'
 
 
 function App() {
-  const { token, setToken } = useContext(UserContext);
+  const { token, role } = useContext(UserContext);
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   const destino = params.get('desde')==="carrito" ? "/carrito" : "/";
@@ -35,7 +35,7 @@ function App() {
 
       <Route path="/carrito" element={<Carrito />} />
       <Route path="/profile" element={token ? <Profile /> : <Navigate to="/login" />} />
-      <Route path="/admin" element={<Admin />} />
+      <Route path="/admin" element={!token ? <Navigate to="/login" replace /> : role === 'admin' ? <Admin /> : <Navigate to="/" replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
     <Footer></Footer>

@@ -7,6 +7,7 @@ import { BrowserRouter } from 'react-router-dom'
 import './assets/css/Estilos.css'
 import { CartProvider } from './context/CartContext.jsx'
 import { UserProvider } from './context/UserContext.jsx'
+import { FavoritosProvider } from './context/FavoritosContext.jsx'
 
 
 createRoot(document.getElementById('root')).render(
@@ -14,7 +15,7 @@ createRoot(document.getElementById('root')).render(
     <UserProvider>
       <CartProvider>
         <BrowserRouter>
-          <App />
+          <FavoritosProvider><App /></FavoritosProvider>
         </BrowserRouter>
       </CartProvider>
     </UserProvider>

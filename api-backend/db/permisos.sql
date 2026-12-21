@@ -29,12 +29,15 @@ TO pizzeria_app;
 
 -- 3. Ingredientes
 
-GRANT SELECT, INSERT, UPDATE ON ingredients
+GRANT SELECT, INSERT, UPDATE, DELETE ON ingredients
 TO pizzeria_app;
 
 -- 4. Relacion entre pizzas e ingredientes
 
 GRANT SELECT, INSERT, DELETE ON pizza_ingredients
+TO pizzeria_app;
+
+GRANT SELECT, INSERT, DELETE ON favorites
 TO pizzeria_app;
 
 -- 5. Pedidos
